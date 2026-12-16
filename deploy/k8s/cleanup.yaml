@@ -1,0 +1,21 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: exports-cleanup
+  namespace: exports
+spec:
+  replicas: 1
+  selector:
+    matchLabels: {app: cleanup}
+  template:
+    metadata:
+      labels: {app: cleanup}
+    spec:
+      containers:
+        - name: cleanup
+          image: ghcr.io/example/exports:latest
+          command: ["python", "-m", "exports.cleanup"]
+          envFrom:
+            - configMapRef: {name: exports-config}
+          resources:
+            limits: {memory: 128Mi}
