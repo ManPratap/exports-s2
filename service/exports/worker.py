@@ -1,6 +1,6 @@
 import time
 
-from . import config
+from . import cleanup, config
 from .db import pool
 from .render import render_report
 
@@ -17,7 +17,11 @@ def handle(job, queue_client):
 
 
 def run(queue_client):
+    last_cleanup = 0.0
     while True:
+        if time.monotonic() - last_cleanup > 24 * 60 * 60:
+            cleanup.run_once()
+            last_cleanup = time.monotonic()
         for queue in config.QUEUES:
             for job in queue_client.receive(queue, max_messages=5):
                 handle(job, queue_client)
